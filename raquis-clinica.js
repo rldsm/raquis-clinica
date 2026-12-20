@@ -20,6 +20,7 @@
     }
 
     disconnectedCallback() {
+      this.storyObserver?.disconnect();
       this.observer?.disconnect();
       this.removeEventListener('click', this.track);
       if (this._resize) window.removeEventListener('resize', this._resize);
@@ -187,24 +188,47 @@
           .specialty-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
           .options{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
           .clinic-media{width:100%;height:250px;object-fit:cover}
-          .testimonios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1120px;margin:auto}
-          .story{display:flex;position:relative;isolation:isolate;align-items:flex-end;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#47372e;color:white;text-decoration:none;padding:clamp(18px,2vw,28px)}
+          #testimonios{isolation:isolate;position:relative}
+          #testimonios .kicker{color:var(--orange-dark);font-size:.79rem;letter-spacing:.15em}
+          #testimonios h2{margin:10px auto 0;text-wrap:balance}
+          #testimonios h2 em{font-family:Georgia,serif;font-size:1.18em;font-weight:normal;color:var(--orange-dark);position:relative;display:inline-block}
+          #testimonios h2 svg{position:absolute;width:112%;height:22%;bottom:-16%;left:-6%;overflow:visible;color:var(--orange)}
+          .testimonios{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,36px);max-width:1060px;margin:0 auto;padding:64px 22px 54px}
+          .stories-glow{position:absolute;inset:12% 0 0;z-index:-1;background:radial-gradient(ellipse at center,#ffe3d1 0,transparent 70%);pointer-events:none}
+          .story{display:flex;position:relative;isolation:isolate;align-items:flex-end;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:#47372e;color:white;text-decoration:none;padding:clamp(17px,2vw,28px);box-shadow:0 18px 32px -14px #53271150,0 4px 10px #53271110;transform:rotate(var(--tilt,0deg)) translateY(var(--rise,0px))}
+          .story:first-child{--tilt:-3deg}
+          .story:nth-child(2){--rise:-26px}
+          .story:last-child{--tilt:3deg}
           .story img,.story:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-          .story:before{content:"";z-index:-1;background:linear-gradient(transparent 22%,#1f151000 30%,#1f1510e8 100%)}
+          .story:before{content:"";z-index:-1;background:linear-gradient(transparent 27%,#1f151030 48%,#190f09ef 100%)}
           .story:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
           .story-copy{color:#fff;display:grid;gap:6px}
-          .story-copy strong{font-size:1.8rem;letter-spacing:-.035em;line-height:1.1}
-          .story-copy span{font-size:1rem;line-height:1.35}
-          .story-play{display:grid;place-items:center;background:var(--orange);border-radius:50%;width:54px;height:54px;margin-bottom:10px}
-          .story-play:before{content:"";border:solid transparent;border-width:10px 0 10px 16px;border-left-color:white;margin-left:4px}
-          .story:hover .story-play{background:var(--orange-dark)}
+          .story-copy strong{font-size:clamp(1.55rem,2.6vw,2rem);letter-spacing:-.035em;line-height:1.1}
+          .story-copy span{font-size:.96rem;line-height:1.35}
+          .story-control{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+          .story-play{display:grid;place-items:center;background:var(--orange);border-radius:50%;width:48px;height:48px;box-shadow:0 0 0 5px #ffffff35}
+          .story-play:before{content:"";border:solid transparent;border-width:9px 0 9px 14px;border-left-color:white;margin-left:4px}
+          .story-wave{display:flex;align-items:center;gap:3px}
+          .story-wave i{width:3px;border-radius:4px;background:white;height:var(--bar)}
+          .story-links{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:20px}
+          .story-links .btn{min-height:48px;padding-inline:24px;font-size:.95rem}
           @media(prefers-reduced-motion:no-preference){
-            .story img{transition:transform .3s}
-            .story:hover img{transform:scale(1.035)}
+            .story,.story img,.story-play{transition:transform .45s cubic-bezier(.2,.65,.3,1),box-shadow .45s}
+            .story:is(:hover,:focus-visible){transform:translateY(calc(var(--rise,0px) - 8px));box-shadow:0 26px 44px -16px #53271170}
+            .story:is(:hover,:focus-visible) img{transform:scale(1.055)}
+            .story:is(:hover,:focus-visible) .story-play{transform:scale(1.08)}
+            @keyframes rqVoice{from{transform:scaleY(.36)}to{transform:scaleY(1)}}
+            .story:is(:hover,:focus-visible) i,.stories-in i{animation:rqVoice .48s ease-in-out var(--beat) 6 alternate}
+            @keyframes rqArrive{from{opacity:.2;translate:0 28px}to{opacity:1;translate:0 0}}
+            .stories-in .story{animation:rqArrive .55s ease-out both}
+            .stories-in .story:nth-child(2){animation-delay:.09s}
+            .stories-in .story:last-child{animation-delay:.18s}
           }
           @media(max-width:760px){
-            .testimonios{grid-template-columns:100%;max-width:420px;gap:18px}
-            .story{aspect-ratio:5/4}
+            .testimonios{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:8vw;gap:14px;padding:22px 8vw 36px;width:100vw;margin-inline:calc(50% - 50vw);scrollbar-width:thin;scrollbar-color:var(--orange) #f4eeeb}
+            .story{flex:0 0 min(78vw,330px);scroll-snap-align:center;transform:none;padding:24px}
+            .testimonios .story:is(:hover,:focus-visible){transform:none}
+            .story-links{margin-top:22px}
           }
           .reel{padding:0;border:0;background:white;color:var(--ink);width:min(390px,96vw);max-width:96vw;max-height:96dvh;border-radius:16px;margin:auto}
           .reel::backdrop{background:rgba(20,14,10,.74)}
@@ -313,9 +337,10 @@
             <div class="wrap">
               <div class="section-head center">
                 <p class="kicker">Testimonios</p>
-                <h2>Experiencias de pacientes reales</h2>
+                <h2>Que te lo cuenten <em>ellos<svg aria-hidden="true" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M2 10 Q48 -2 118 5 Q66 5 41 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></em></h2>
               </div>
-              <div class="testimonios">
+              <div class="stories-glow" aria-hidden="true"></div>
+              <div class="testimonios" role="group" aria-label="Videos de pacientes de Raquis">
                 ${[
                   ['CvqbrV2Jupe', 'María José', 'Dolor muscular', 'maso-8'],
                   ['Cq3OM46M58M', 'Tamara', 'Dolor de hombro', 'maso-4'],
@@ -324,10 +349,16 @@
                   <a class="story" href="https://www.instagram.com/reel/${id}/"
                      aria-haspopup="dialog" aria-label="Ver testimonio de ${nombre} · ${tema}">
                     <img loading="lazy" decoding="async" src="https://raquis-cyber.vercel.app/assets/${foto}.webp" alt="">
-                    <span class="story-copy"><span class="story-play" aria-hidden="true"></span>
+                    <span class="story-copy"><span class="story-control" aria-hidden="true">
+                        <span class="story-play"></span>
+                        <span class="story-wave">${[6,12,21,10,17,27,19,9,16,22,12,7].map((h,i) => `<i style="--bar:${h}px;--beat:-${i*137%700}ms"></i>`).join('')}</span>
+                      </span>
                       <strong>${nombre}</strong><span>${tema}</span>
                     </span>
                   </a>`).join('')}
+              </div>
+              <div class="story-links">
+                <a class="btn btn-primary" href="${this.bookingUrl()}">Agendar mi primera sesión</a>
               </div>
               <dialog class="reel" aria-label="Testimonio en video">
                 <header><span></span><form method="dialog"><button autofocus>Cerrar ×</button></form></header>
@@ -432,6 +463,15 @@
     bindTestimonials() {
       const dialog = this.querySelector('dialog.reel');
       if (!dialog?.showModal) return;
+      const gallery = this.querySelector('.testimonios');
+      if (gallery && window.IntersectionObserver) {
+        this.storyObserver = new IntersectionObserver(([entry], observer) => {
+          if (!entry.isIntersecting) return;
+          gallery.classList.add('stories-in');
+          observer.disconnect();
+        }, { threshold: 0.18 });
+        this.storyObserver.observe(gallery);
+      }
       const body = dialog.querySelector('.reel-body');
       dialog.onclose = () => body.replaceChildren();
       dialog.onclick = event => {
