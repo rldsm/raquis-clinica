@@ -187,6 +187,14 @@
           .specialty-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
           .options{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
           .clinic-media{width:100%;height:250px;object-fit:cover}
+          .testimonios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1120px;margin:auto}
+          .testimonios figure{margin:0;min-width:0;container-type:inline-size}
+          .testimonios iframe{display:block;width:100%;height:685px;height:calc(177.78cqw + 112px);border:1px solid var(--line);border-radius:16px;background:white}
+          .testimonios figcaption{display:grid;gap:6px;padding:12px 4px;font-size:1rem}
+          .testimonios a{color:var(--muted);font-size:.875rem;text-underline-offset:3px}
+          @media(max-width:1019px){
+            .testimonios{grid-template-columns:100%;max-width:390px;gap:24px}
+          }
           .sticky{display:none}
           @media(max-width:680px){
             .quick-panel{margin-inline:6px}
@@ -283,17 +291,29 @@
             </div>
           </section>
 
-          <section class="section alt">
+          <section class="section alt" id="testimonios">
             <div class="wrap">
               <div class="section-head center">
                 <p class="kicker">Testimonios</p>
                 <h2>Experiencias de pacientes reales</h2>
-                <p>Conoce sus historias en Instagram.</p>
               </div>
-              <div class="options">
-                <a class="btn btn-secondary" href="https://www.instagram.com/reel/CvqbrV2Jupe/">María José · Dolor muscular ↗</a>
-                <a class="btn btn-secondary" href="https://www.instagram.com/reel/Cq3OM46M58M/">Tamara · Hombro ↗</a>
-                <a class="btn btn-secondary" href="https://www.instagram.com/reel/CqbEQmxAs42/">Carla · Mandíbula y cuello ↗</a>
+              <div class="testimonios">
+                ${[
+                  ['CvqbrV2Jupe', 'María José', 'Dolor muscular'],
+                  ['Cq3OM46M58M', 'Tamara', 'Hombro'],
+                  ['CqbEQmxAs42', 'Carla', 'Mandíbula y cuello']
+                ].map(([id, nombre, tema]) => `
+                  <figure>
+                    <iframe title="Testimonio de ${nombre} · ${tema}"
+                      src="https://www.instagram.com/reel/${id}/embed/"
+                      loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture"
+                      allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                    <figcaption>
+                      <strong>${nombre} · ${tema}</strong>
+                      <a href="https://www.instagram.com/reel/${id}/" target="_blank"
+                         rel="noopener noreferrer" aria-label="Ver testimonio de ${nombre} en Instagram">Ver en Instagram ↗</a>
+                    </figcaption>
+                  </figure>`).join('')}
               </div>
             </div>
           </section>
