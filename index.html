@@ -114,13 +114,31 @@
           .options{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
           .clinic-media{width:100%;height:250px;object-fit:cover}
           .testimonios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1120px;margin:auto}
-          .testimonios figure{margin:0;min-width:0;container-type:inline-size}
-          .testimonios iframe{display:block;width:100%;height:685px;height:calc(177.78cqw + 112px);border:1px solid var(--line);border-radius:16px;background:white}
-          .testimonios figcaption{display:grid;gap:6px;padding:12px 4px;font-size:1rem}
-          .testimonios a{color:var(--muted);font-size:.875rem;text-underline-offset:3px}
-          @media(max-width:1019px){
-            .testimonios{grid-template-columns:100%;max-width:390px;gap:24px}
+          .story{display:flex;position:relative;isolation:isolate;align-items:flex-end;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#47372e;color:white;text-decoration:none;padding:clamp(18px,2vw,28px)}
+          .story img,.story:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+          .story:before{content:"";z-index:-1;background:linear-gradient(transparent 22%,#1f151000 30%,#1f1510e8 100%)}
+          .story:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+          .story-copy{color:#fff;display:grid;gap:6px}
+          .story-copy strong{font-size:1.8rem;letter-spacing:-.035em;line-height:1.1}
+          .story-copy span{font-size:1rem;line-height:1.35}
+          .story-play{display:grid;place-items:center;background:var(--orange);border-radius:50%;width:54px;height:54px;margin-bottom:10px}
+          .story-play:before{content:"";border:solid transparent;border-width:10px 0 10px 16px;border-left-color:white;margin-left:4px}
+          .story:hover .story-play{background:var(--orange-dark)}
+          @media(prefers-reduced-motion:no-preference){
+            .story img{transition:transform .3s}
+            .story:hover img{transform:scale(1.035)}
           }
+          @media(max-width:760px){
+            .testimonios{grid-template-columns:100%;max-width:420px;gap:18px}
+            .story{aspect-ratio:5/4}
+          }
+          .reel{padding:0;border:0;background:white;color:var(--ink);width:min(390px,96vw);max-width:96vw;max-height:96dvh;border-radius:16px;margin:auto}
+          .reel::backdrop{background:rgba(20,14,10,.74)}
+          .reel header{display:flex;align-items:center;justify-content:space-between;padding:4px 14px;font-weight:700}
+          .reel button{font:inherit;border:0;background:white;color:var(--ink);cursor:pointer;min-height:44px;padding:0 8px}
+          .reel iframe{display:block;width:100%;border:0;height:min(675px,calc(96vh - 104px));height:min(675px,calc(96dvh - 104px))}
+          .reel a{display:block;padding:12px;text-align:center;color:var(--orange-dark)}
+          body:has(dialog.reel[open]){overflow:hidden}
           .sticky{display:none}
           @media(max-width:680px){
             .quick-panel{margin-inline:6px}
@@ -225,40 +243,33 @@
               </div>
               <div class="testimonios">
                 
-                  <figure>
-                    <iframe title="Testimonio de María José · Dolor muscular"
-                      src="https://www.instagram.com/reel/CvqbrV2Jupe/embed/"
-                      loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture"
-                      allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                    <figcaption>
-                      <strong>María José · Dolor muscular</strong>
-                      <a href="https://www.instagram.com/reel/CvqbrV2Jupe/" target="_blank"
-                         rel="noopener noreferrer" aria-label="Ver testimonio de María José en Instagram">Ver en Instagram ↗</a>
-                    </figcaption>
-                  </figure>
-                  <figure>
-                    <iframe title="Testimonio de Tamara · Hombro"
-                      src="https://www.instagram.com/reel/Cq3OM46M58M/embed/"
-                      loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture"
-                      allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                    <figcaption>
-                      <strong>Tamara · Hombro</strong>
-                      <a href="https://www.instagram.com/reel/Cq3OM46M58M/" target="_blank"
-                         rel="noopener noreferrer" aria-label="Ver testimonio de Tamara en Instagram">Ver en Instagram ↗</a>
-                    </figcaption>
-                  </figure>
-                  <figure>
-                    <iframe title="Testimonio de Carla · Mandíbula y cuello"
-                      src="https://www.instagram.com/reel/CqbEQmxAs42/embed/"
-                      loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture"
-                      allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                    <figcaption>
-                      <strong>Carla · Mandíbula y cuello</strong>
-                      <a href="https://www.instagram.com/reel/CqbEQmxAs42/" target="_blank"
-                         rel="noopener noreferrer" aria-label="Ver testimonio de Carla en Instagram">Ver en Instagram ↗</a>
-                    </figcaption>
-                  </figure>
+                  <a class="story" href="https://www.instagram.com/reel/CvqbrV2Jupe/"
+                     aria-haspopup="dialog" aria-label="Ver testimonio de María José · Dolor muscular">
+                    <img loading="lazy" decoding="async" src="https://raquis-cyber.vercel.app/assets/maso-8.webp" alt="">
+                    <span class="story-copy"><span class="story-play" aria-hidden="true"></span>
+                      <strong>María José</strong><span>Dolor muscular</span>
+                    </span>
+                  </a>
+                  <a class="story" href="https://www.instagram.com/reel/Cq3OM46M58M/"
+                     aria-haspopup="dialog" aria-label="Ver testimonio de Tamara · Dolor de hombro">
+                    <img loading="lazy" decoding="async" src="https://raquis-cyber.vercel.app/assets/maso-4.webp" alt="">
+                    <span class="story-copy"><span class="story-play" aria-hidden="true"></span>
+                      <strong>Tamara</strong><span>Dolor de hombro</span>
+                    </span>
+                  </a>
+                  <a class="story" href="https://www.instagram.com/reel/CqbEQmxAs42/"
+                     aria-haspopup="dialog" aria-label="Ver testimonio de Carla · Dolor de mandíbula y cuello">
+                    <img loading="lazy" decoding="async" src="https://raquis-cyber.vercel.app/assets/quiro-10.webp" alt="">
+                    <span class="story-copy"><span class="story-play" aria-hidden="true"></span>
+                      <strong>Carla</strong><span>Dolor de mandíbula y cuello</span>
+                    </span>
+                  </a>
               </div>
+              <dialog class="reel" aria-label="Testimonio en video">
+                <header><span></span><form method="dialog"><button autofocus>Cerrar ×</button></form></header>
+                <div class="reel-body"></div>
+                <a target="_blank" rel="noopener noreferrer">Ver en Instagram ↗</a>
+              </dialog>
             </div>
           </section>
           <section class="section">
