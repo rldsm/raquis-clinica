@@ -1,13 +1,14 @@
 (() => {
   'use strict';
 
-  class RaquisClinica extends HTMLElement {
+  // El generador estático utiliza el mismo contenido que el componente embebible.
+  class RaquisClinica extends (globalThis.HTMLElement || class {}) {
     constructor() {
       super();
     }
 
     connectedCallback() {
-      this.render();
+      if (!this.querySelector('[data-prerendered]')) this.render();
       this.shuffleProfessionals();
       this.bind();
       this.mountGoogleReviews();
@@ -19,6 +20,8 @@
     }
 
     disconnectedCallback() {
+      this.observer?.disconnect();
+      this.removeEventListener('click', this.track);
       if (this._resize) window.removeEventListener('resize', this._resize);
     }
 
@@ -35,7 +38,11 @@
     }
 
     bookingUrl() {
-      return this.getAttribute('booking-url') || '#agenda';
+      return this.getAttribute('booking-url') || this.agenda(13);
+    }
+
+    agenda(id) {
+      return 'https://93acf75076f8628c4a58b409561c93d08b7866c7.agenda.softwaredentalink.com/agenda/especialidad?id_especialidad=' + id + '&modalidad=1';
     }
 
     specialtyUrl(key) {
@@ -43,11 +50,40 @@
     }
 
     whatsappUrl() {
-      return this.getAttribute('whatsapp-url') || '#contacto';
+      return this.getAttribute('whatsapp-url') || 'https://wa.me/56941263259';
     }
 
     render() {
-      this.innerHTML = `
+      this.innerHTML = this.markup();
+    }
+
+    schema() {
+      const url = 'https://raquischile.cl/conoce-clinica-raquis/';
+      const clinic = { '@id': url + '#raquis' };
+      const branches = [
+        ['Santiago Centro', 'Nueva York 57, Of. 603', 'Santiago'],
+        ['Providencia', 'Dr. Manuel Barros Borgoño 71, Of. 806', 'Providencia']
+      ].map(([name, streetAddress, addressLocality]) => ({
+        '@type': 'MedicalClinic', name: 'Raquis ' + name,
+        parentOrganization: clinic,
+        address: { '@type': 'PostalAddress', streetAddress, addressLocality,
+          addressRegion: 'Región Metropolitana', addressCountry: 'CL' }
+      }));
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          { ...clinic, '@type': 'MedicalOrganization', name: 'Clínica Raquis', url },
+          ...branches,
+          { '@type': 'Service', name: 'Primera sesión de quiropráctica',
+            provider: clinic, areaServed: ['Providencia', 'Santiago Centro'],
+            offers: [['Particular', 35000], ['Afiliados a Fonasa', 28000]].map(([name, price]) =>
+              ({ '@type': 'Offer', name, price, priceCurrency: 'CLP', url })) }
+        ]
+      };
+    }
+
+    markup() {
+      return `
         <style>
           @scope (raquis-clinica) {
           :scope{
@@ -75,7 +111,6 @@
           .hero-card{min-height:520px;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(135deg,#f2e7e0,#fff);border:1px solid var(--line)}
           .hero-media{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8f7b70;font-size:.82rem}
           .hero-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(27,22,20,.76) 0%,rgba(27,22,20,.54) 48%,rgba(27,22,20,.08) 100%)}
-          .hero-media-placeholder{position:relative;z-index:0}
           .hero-content{position:relative;z-index:2;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 22px 118px;color:#fff}
           .eyebrow{display:inline-flex;align-self:flex-start;padding:7px 11px;border:1px solid rgba(255,255,255,.45);border-radius:999px;font-size:.75rem;font-weight:800;letter-spacing:.05em}
           .hero h1{margin:14px 0 12px;font-size:clamp(2.65rem,13vw,4.9rem);line-height:.96;letter-spacing:-.052em;max-width:720px}
@@ -88,24 +123,15 @@
           .quick-item:nth-child(odd){border-right:1px solid var(--line)}.quick-item:nth-child(-n+2){border-bottom:1px solid var(--line)}
           .quick-item strong{display:block;color:var(--orange);font-size:1.2rem;line-height:1}.quick-item span{display:block;margin-top:6px;color:var(--muted);font-size:.76rem;line-height:1.25}
 
-          .first-session-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-          .first-session-tab{min-height:42px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
-          .first-session-tab[aria-selected="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
           .specialty-grid{display:block}
-          .specialty-card{display:none;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden}
+          .specialty-card{display:block;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden}
           .specialty-card.is-active{display:block}
-          .specialty-media{min-height:220px;background:#f2e8e2;display:grid;place-items:center;text-align:center;color:#927c71;font-size:.8rem}
           .specialty-body{padding:20px}
           .specialty-body h3{margin:0 0 7px;font-size:1.2rem}
           .specialty-body p{margin:0 0 16px;color:var(--muted);font-size:.92rem;line-height:1.52}
           .specialty-card.primary{border-color:#efc1aa}
           .specialty-tag{display:inline-flex;margin-bottom:10px;padding:5px 9px;border-radius:999px;background:#fff0e8;color:var(--orange);font-size:.71rem;font-weight:850}
 
-          .pain-cloud-wrap{max-width:980px;margin:0 auto;padding:8px 0 0}.pain-cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:16px;row-gap:8px;text-align:center}.pain-word{display:inline-block;color:#4d4642;font-weight:650;line-height:1;white-space:nowrap;letter-spacing:-.02em}.pain-word.s1{font-size:1rem}.pain-word.s2{font-size:1.15rem}.pain-word.s3{font-size:1.35rem}.pain-word.s4{font-size:1.7rem;font-weight:750}.pain-word.s5{font-size:2.15rem;font-weight:800}.pain-word.accent{color:var(--orange)}.pain-note{max-width:720px;margin:20px auto 0;text-align:center;color:var(--muted);font-size:.88rem;line-height:1.5}@media(min-width:720px){.pain-cloud{column-gap:22px;row-gap:10px}.pain-word.s1{font-size:1.1rem}.pain-word.s2{font-size:1.35rem}.pain-word.s3{font-size:1.7rem}.pain-word.s4{font-size:2.2rem}.pain-word.s5{font-size:3rem}}.process{display:grid;gap:26px}
-          .steps{display:grid;gap:0;border-top:1px solid var(--line)}
-          .step{display:grid;grid-template-columns:42px 1fr;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
-          .step-num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff0e8;color:var(--orange);font-weight:900}
-          .step h3{margin:1px 0 4px;font-size:1rem}.step p{margin:0;color:var(--muted);font-size:.91rem;line-height:1.48}
 
           .team-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(68%,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;overscroll-behavior-inline:contain}
           .team-grid::-webkit-scrollbar{height:6px}.team-grid::-webkit-scrollbar-thumb{background:#dccbc1;border-radius:999px}
@@ -114,12 +140,6 @@
           .person-body{padding:14px}.person-body h3{margin:0 0 4px;font-size:1rem}.person-body p{margin:0;color:var(--muted);line-height:1.42;font-size:.84rem}.profile-link{display:inline-flex;margin-top:6px;color:var(--orange);font-size:.8rem;font-weight:700;text-decoration:none}.profile-link:hover{text-decoration:underline}
           .person-body .btn{margin-top:12px;width:100%;min-height:40px;font-size:.76rem}
 
-          .video-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(72%,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;overscroll-behavior-inline:contain}
-          .video-grid::-webkit-scrollbar{height:6px}.video-grid::-webkit-scrollbar-thumb{background:#dccbc1;border-radius:999px}
-          .video-card{border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;scroll-snap-align:start}
-          .video-thumb{aspect-ratio:9/16;min-height:0;background:#f1e7e1;display:grid;place-items:center;text-align:center;color:#907a70;font-size:.8rem;position:relative}
-          .play{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#fff;font-size:1.2rem;margin:0 auto 10px}
-          .video-body{padding:16px}.video-body strong{display:block}.video-body span{display:block;margin-top:4px;color:var(--muted);font-size:.86rem}
 
           .reviews-frame{min-height:190px;border:1px solid var(--line);border-radius:18px;background:#fff;padding:16px;box-shadow:0 10px 30px rgba(57,39,29,.05)}
           [slot="google-reviews"]{display:block;width:100%}.reviews-loading{min-height:150px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:.9rem}
@@ -147,12 +167,9 @@
             .hero-actions,.final-actions{display:flex}.btn{width:auto;min-width:168px}
             .quick-panel{grid-template-columns:repeat(4,1fr);margin:-72px 28px 0}
             .quick-item{border-bottom:0!important;border-right:1px solid var(--line)!important}.quick-item:last-child{border-right:0!important}
-            .first-session-tabs{display:none}
             .specialty-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
             .specialty-card{display:block}
-            .process{grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
             .team-grid{grid-auto-flow:initial;grid-auto-columns:auto;grid-template-columns:repeat(2,1fr);overflow:visible;padding:0}
-            .video-grid{grid-auto-flow:initial;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:0}
             .clinic-grid{grid-template-columns:repeat(2,1fr)}
             .clinic-actions{grid-template-columns:1fr 1fr}
           }
@@ -161,28 +178,56 @@
             .section{padding:72px 0}
             .team-grid{grid-template-columns:repeat(4,1fr)}
           }
+          .hero-media{background:#412e25 url('https://raquischile.cl/assets/uploads/2024/03/clinica-raquis-santiago.jpg') center/cover}
+          .hero-media:after{background:linear-gradient(95deg,#21140ff5,#241610ce 52%,#24161055)}
+          .hero h1{font-size:clamp(2rem,8vw,4rem);line-height:1.05;max-width:19ch;color:white}
+          .hero-content{justify-content:center}
+          .hero-note{font-size:1rem;color:white;font-weight:650}
+          .hero-actions .btn,.sticky .btn{min-height:50px;font-size:1rem}
+          .btn-primary,.final-cta{background:#b93800}
+          .final-cta .btn-primary,.quick-item strong{color:#ad3500}
+          .quick-panel{grid-template-columns:repeat(3,minmax(0,1fr))}
+          .quick-item{border-bottom:0!important;padding-inline:3px}
+          .quick-item:not(:last-child){border-right:1px solid var(--line)}
+          .quick-item:last-child{border-right:0}
+          .quick-item strong{font-size:clamp(.94rem,4vw,1.45rem)}
+          .specialty-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
+          .options{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+          .clinic-media{width:100%;height:250px;object-fit:cover}
+          .sticky{display:none}
+          @media(max-width:680px){
+            .hero{padding-top:12px}
+            .hero-media:after{background:linear-gradient(#21140f99,#21140fee 60%)}
+            .hero-content{padding:32px 18px 106px}
+            .hero-actions{margin-top:14px}
+            .quick-panel{margin-inline:6px}
+            .sticky.visible{display:block;position:fixed;bottom:0;left:0;right:0;z-index:100;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:white;box-shadow:0 -5px 24px #24161018}
+            .page :is(a,summary){scroll-margin-bottom:90px}
+          }
           }
         </style>
 
+        <script type="application/ld+json">${JSON.stringify(this.schema())}</script>
         <main class="page">
           <section class="hero">
             <div class="wrap">
               <div class="hero-card">
-                <div class="hero-media"><div class="hero-media-placeholder">FOTO HERO REAL DE QUIROPRÁCTICA</div></div>
+                <div class="hero-media" aria-hidden="true"></div>
                 <div class="hero-content">
                   <span class="eyebrow">CLÍNICA RAQUIS</span>
-                  <h1>Quiropráctica para volver a moverte mejor</h1>
-                  <p class="hero-lead">Evaluamos tu caso y definimos una atención personalizada según tus necesidades.</p>
+                  <h1>Quiropráctica en Providencia y Santiago Centro</h1>
+                  <p class="hero-lead">Te escuchamos, evaluamos cómo te mueves y te explicamos qué opciones tienes para abordar tu dolor.</p>
+                  <p class="hero-note">Primera sesión · 30 min aprox.<br>$35.000 particular · $28.000 Fonasa</p>
                   <div class="hero-actions">
-                    <a class="btn btn-primary" href="${this.bookingUrl()}">Agendar hora</a>
+                    <a class="btn btn-primary" href="${this.bookingUrl()}">Agendar mi primera sesión</a>
                   </div>
-                  <p class="hero-note">Evaluación + tratamiento desde la primera sesión, si corresponde a tu caso.</p>
+
                 </div>
               </div>
               <div class="quick-panel">
                 <div class="quick-item"><strong>+40.000</strong><span>pacientes atendidos</span></div>
-                <div class="quick-item"><strong>+9 años</strong><span>de trayectoria</span></div>
-                <div class="quick-item"><strong>+15 años</strong><span>de experiencia clínica</span></div>
+                <div class="quick-item"><strong>10 años</strong><span>de trayectoria</span></div>
+
                 <div class="quick-item"><strong>2 clínicas</strong><span>en Santiago</span></div>
               </div>
             </div>
@@ -192,112 +237,30 @@
             <div class="wrap">
               <div class="section-head center">
                 <p class="kicker">Tu primera sesión</p>
-                <h2>Sabes qué haremos desde el primer día</h2>
-                <p>En tu primera visita realizamos una evaluación clínica y, si corresponde a tu caso, comenzamos el tratamiento en esa misma sesión.</p>
+                <h2>¿Qué incluye tu primera sesión de quiropráctica?</h2>
+                <p>En unos 30 minutos revisamos tus antecedentes, evaluamos tus molestias y te explicamos los resultados.</p>
               </div>
-              <div class="first-session-tabs" role="tablist" aria-label="Etapas de la primera sesión">
-                <button class="first-session-tab" type="button" role="tab" aria-selected="true" data-step-tab="0">Paso 1</button>
-                <button class="first-session-tab" type="button" role="tab" aria-selected="false" data-step-tab="1">Paso 2</button>
-                <button class="first-session-tab" type="button" role="tab" aria-selected="false" data-step-tab="2">Paso 3</button>
-              </div>
+
               <div class="specialty-grid">
-                <article class="specialty-card is-active" data-step-panel="0">
-                  <div class="specialty-media">FOTO EVALUACIÓN CLÍNICA</div>
-                  <div class="specialty-body"><span class="specialty-tag">PASO 1</span><h3>Conocemos tu caso</h3><p>Revisamos tus síntomas, antecedentes e historial clínico para entender el motivo de consulta.</p></div>
+                <article class="specialty-card is-active">
+
+                  <div class="specialty-body"><span class="specialty-tag">PASO 1</span><h3>Conocemos tu caso</h3><p>Cuéntanos dónde sientes molestias, desde cuándo y qué actividades te cuesta realizar, por ejemplo, girar el cuello o agacharte.</p></div>
                 </article>
-                <article class="specialty-card" data-step-panel="1">
-                  <div class="specialty-media">FOTO EVALUACIÓN DE MOVILIDAD</div>
+                <article class="specialty-card">
+
                   <div class="specialty-body"><span class="specialty-tag">PASO 2</span><h3>Evaluamos tu movilidad</h3><p>Realizamos las pruebas clínicas y funcionales necesarias según tu caso.</p></div>
                 </article>
-                <article class="specialty-card primary" data-step-panel="2">
-                  <div class="specialty-media">FOTO TRATAMIENTO QUIROPRÁCTICO</div>
-                  <div class="specialty-body"><span class="specialty-tag">PASO 3</span><h3>Definimos qué necesitas</h3><p>Determinamos si la quiropráctica es adecuada para ti y, si corresponde, iniciamos el tratamiento ese mismo día.</p></div>
+                <article class="specialty-card primary">
+
+                  <div class="specialty-body"><span class="specialty-tag">PASO 3</span><h3>Definimos qué necesitas</h3><p>Te explicamos si la quiropráctica es adecuada para ti. Si corresponde, iniciamos el tratamiento ese día y conversamos sobre un plan de seguimiento.</p></div>
                 </article>
               </div>
               <div style="display:flex;justify-content:center;margin-top:20px">
-                <a class="btn btn-primary" href="${this.bookingUrl()}">Agendar primera sesión</a>
+                <a class="btn btn-primary" href="${this.bookingUrl()}">Agendar quiropráctica</a>
               </div>
-            </div>
-          </section>
-
-          <section class="section alt">
-            <div class="wrap">
-              <div class="section-head center">
-                <p class="kicker">Motivos de consulta</p>
-                <h2>Dolores y molestias por los que nos consultan</h2>
-                <p>Una mirada rápida a algunas de las molestias musculoesqueléticas que evaluamos en consulta.</p>
-              </div>
-              <div class="pain-cloud-wrap">
-                <div class="pain-cloud" aria-label="Dolores y molestias frecuentes">
-                  <span class="pain-word s2">Cefalea tensional</span>
-                  <span class="pain-word s2">Tendinitis</span>
-                  <span class="pain-word s5 accent">Dolor de espalda</span>
-                  <span class="pain-word s3">Dolor de hombro</span>
-                  <span class="pain-word s2">Bruxismo</span>
-                  <span class="pain-word s1">Rigidez</span>
-                  <span class="pain-word s4 accent">Ciática</span>
-                  <span class="pain-word s1">Postura</span>
-                  <span class="pain-word s2">Movilidad</span>
-                  <span class="pain-word s5">Dolor de cuello</span>
-                  <span class="pain-word s2">Escoliosis</span>
-                  <span class="pain-word s2">Cervicalgia</span>
-                  <span class="pain-word s4 accent">Lumbago</span>
-                  <span class="pain-word s3 accent">Dolor de rodilla</span>
-                  <span class="pain-word s3">Dolor lumbar</span>
-                  <span class="pain-word s2">Hernia discal</span>
-                  <span class="pain-word s2">Dolor de cadera</span>
-                  <span class="pain-word s1">Tobillo</span>
-                  <span class="pain-word s1">Extremidades</span>
-                  <span class="pain-word s2">Túnel carpiano</span>
-                </div>
-              </div>
-              <p class="pain-note">La evaluación inicial permite determinar si la quiropráctica corresponde a tu caso o si necesitas otro tipo de atención.</p>
-            </div>
-          </section>
-
-          <section class="section alt">
-            <div class="wrap process">
-              <div class="section-head">
-                <p class="kicker">Primera sesión</p>
-                <h2>¿Cómo es la primera sesión de quiropráctica?</h2>
-                <p>Dura aproximadamente 30 minutos e incluye una evaluación clínica completa antes de comenzar el tratamiento, si corresponde.</p>
-              </div>
-              <div class="steps">
-                <div class="step"><div class="step-num">1</div><div><h3>Revisamos tu historial clínico</h3><p>Evaluamos antecedentes de salud y posibles contraindicaciones para el tratamiento quiropráctico.</p></div></div>
-                <div class="step"><div class="step-num">2</div><div><h3>Realizamos una evaluación funcional</h3><p>Revisamos movilidad y, según tu caso, realizamos tests ortopédicos, neurológicos u otras evaluaciones pertinentes.</p></div></div>
-                <div class="step"><div class="step-num">3</div><div><h3>Evaluamos tu columna y extremidades</h3><p>Buscamos sensibilidades, restricciones y otros hallazgos relevantes para definir la atención más adecuada.</p></div></div>
-                <div class="step"><div class="step-num">4</div><div><h3>Comenzamos el tratamiento</h3><p>Una vez terminada la evaluación, y si corresponde a tu caso, iniciamos el tratamiento en esa misma sesión.</p></div></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section">
-            <div class="wrap">
-              <div class="section-head center">
-                <p class="kicker">Profesionales</p>
-                <h2>Conoce a quienes te van a atender</h2>
-                <p>Conoce al equipo que realiza las atenciones de quiropráctica en Raquis.</p>
-              </div>
-              <div class="team-grid">
-                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/alfredo1.jpg" alt="Alfredo Dutilh" loading="lazy" decoding="async"></div><div class="person-body"><h3>Alfredo Dutilh D.</h3><p>Quiropráctico y Kinesiólogo.</p><a class="profile-link" href="https://raquischile.cl/perfil/alfredo-dutilh/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Agendar con Alfredo</a></div></article>
-                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2017/12/bustos_1-e1514397423901.jpg" alt="Carlos Bustos" loading="lazy" decoding="async"></div><div class="person-body"><h3>Carlos Bustos U.</h3><p>Quiropráctico y Kinesiólogo.</p><a class="profile-link" href="https://raquischile.cl/perfil/carlos-bustos/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Agendar con Carlos</a></div></article>
-                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/cristin-rodriguez.jpeg" alt="Cristian Rodriguez" loading="lazy" decoding="async"></div><div class="person-body"><h3>Cristian Rodriguez A.</h3><p>Quiropráctico y Kinesiólogo.</p><a class="profile-link" href="https://raquischile.cl/perfil/cristian-rodriguez/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Agendar con Cristian</a></div></article>
-                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/frank-gaete.jpg" alt="Frank Gaete" loading="lazy" decoding="async"></div><div class="person-body"><h3>Frank Gaete S.</h3><p>Quiropráctico y Kinesiólogo.</p><a class="profile-link" href="https://raquischile.cl/perfil/frank-gaete-sanz/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Agendar con Frank</a></div></article>
-                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/paz-griffers.jpg" alt="Paz Grifferos" loading="lazy" decoding="async"></div><div class="person-body"><h3>Paz Grifferos R.</h3><p>Quiropráctica y Kinesióloga.</p><a class="profile-link" href="https://raquischile.cl/perfil/paz-grifferos/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Agendar con Paz</a></div></article>
-                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/raquis-rita-caballero.jpg" alt="Rita Caballero" loading="lazy" decoding="async"></div><div class="person-body"><h3>Rita Caballero P.</h3><p>Quiropráctica y Kinesióloga.</p><a class="profile-link" href="https://raquischile.cl/perfil/rita-caballero-peric/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Agendar con Rita</a></div></article>
-              </div>
-            </div>
-          </section>
-
-          <section class="section alt">
-            <div class="wrap">
-              <div class="section-head center">
-                <p class="kicker">Testimonios</p>
-                <h2>Experiencias de pacientes reales</h2>
-                <p>Tres videos breves, con subtítulos y carga optimizada para celular.</p>
-              </div>
-              <div class="video-grid">
-                ${[1,2,3].map(i => `<article class="video-card"><div class="video-thumb"><div><div class="play">▶</div>VIDEO TESTIMONIO ${i}</div></div><div class="video-body"><strong>Paciente Raquis</strong><span>Especialidad o sucursal relacionada</span></div></article>`).join('')}
+              <div class="options">
+                <a class="btn btn-secondary" href="${this.getAttribute('booking-kinesiologia') || this.agenda(14)}">Agendar kinesiología</a>
+                <a class="btn btn-secondary" href="${this.getAttribute('booking-masoterapia') || this.agenda(20)}">Agendar masoterapia</a>
               </div>
             </div>
           </section>
@@ -309,7 +272,47 @@
                 <h2>Lo que dicen nuestros pacientes</h2>
                 <p>Reseñas reales y verificables de pacientes de Raquis.</p>
               </div>
-              <div class="reviews-frame"><div class="reviews-loading">Cargando reseñas de Google…</div></div>
+              <div class="reviews-frame"><a href="https://raquischile.cl/conoce-clinica-raquis/">Ver reseñas en Raquis</a></div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="wrap">
+              <div class="section-head center">
+                <p class="kicker">Profesionales</p>
+                <h2>Conoce a quienes te van a atender</h2>
+                <p>Nuestros quiroprácticos estudiaron Kinesiología y luego se formaron en Quiropráctica. Revisa sus perfiles y elige en la agenda con quién atenderte.</p>
+              </div>
+              <div class="team-grid">
+                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/alfredo1.jpg" alt="Alfredo Dutilh" loading="lazy" decoding="async"></div><div class="person-body"><h3>Alfredo Dutilh D.</h3><p>Quiropráctico y Kinesiólogo.</p><a class="profile-link" href="https://raquischile.cl/perfil/alfredo-dutilh/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Ver agenda</a></div></article>
+                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2017/12/bustos_1-e1514397423901.jpg" alt="Carlos Bustos" loading="lazy" decoding="async"></div><div class="person-body"><h3>Carlos Bustos U.</h3><p>Quiropráctico y Kinesiólogo.</p><a class="profile-link" href="https://raquischile.cl/perfil/carlos-bustos/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Ver agenda</a></div></article>
+                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/cristin-rodriguez.jpeg" alt="Cristian Rodríguez" loading="lazy" decoding="async"></div><div class="person-body"><h3>Cristian Rodríguez A.</h3><p>Quiropráctico y Kinesiólogo.</p><a class="profile-link" href="https://raquischile.cl/perfil/cristian-rodriguez/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Ver agenda</a></div></article>
+                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/frank-gaete.jpg" alt="Frank Gaete" loading="lazy" decoding="async"></div><div class="person-body"><h3>Frank Gaete S.</h3><p>Quiropráctico y Kinesiólogo.</p><a class="profile-link" href="https://raquischile.cl/perfil/frank-gaete-sanz/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Ver agenda</a></div></article>
+                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/paz-griffers.jpg" alt="Paz Grifferos" loading="lazy" decoding="async"></div><div class="person-body"><h3>Paz Grifferos R.</h3><p>Quiropráctica y Kinesióloga.</p><a class="profile-link" href="https://raquischile.cl/perfil/paz-grifferos/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Ver agenda</a></div></article>
+                <article class="person-card"><div class="person-media"><img src="https://raquischile.cl/assets/uploads/2022/05/raquis-rita-caballero.jpg" alt="Rita Caballero" loading="lazy" decoding="async"></div><div class="person-body"><h3>Rita Caballero P.</h3><p>Quiropráctica y Kinesióloga.</p><a class="profile-link" href="https://raquischile.cl/perfil/rita-caballero-peric/" target="_blank" rel="noopener noreferrer">Ver perfil</a><a class="btn btn-secondary" href="${this.bookingUrl()}">Ver agenda</a></div></article>
+              </div>
+            </div>
+          </section>
+
+          <section class="section alt">
+            <div class="wrap">
+              <div class="section-head center">
+                <p class="kicker">Testimonios</p>
+                <h2>Experiencias de pacientes reales</h2>
+                <p>Conoce sus historias en Instagram.</p>
+              </div>
+              <div class="options">
+                <a class="btn btn-secondary" href="https://www.instagram.com/reel/CvqbrV2Jupe/">María José · Dolor muscular ↗</a>
+                <a class="btn btn-secondary" href="https://www.instagram.com/reel/Cq3OM46M58M/">Tamara · Hombro ↗</a>
+                <a class="btn btn-secondary" href="https://www.instagram.com/reel/CqbEQmxAs42/">Carla · Mandíbula y cuello ↗</a>
+              </div>
+            </div>
+          </section>
+          <section class="section">
+            <div class="wrap section-head center" style="margin-bottom:0">
+              <p class="kicker">Gift cards</p>
+              <h2>Regala una sesión en Raquis</h2>
+              <div class="options"><a class="btn btn-secondary" href="https://raquischile.cl/regala-bienestar/">Ver gift cards de quiropráctica y masoterapia</a></div>
             </div>
           </section>
 
@@ -318,16 +321,16 @@
               <div class="section-head center">
                 <p class="kicker">Sucursales</p>
                 <h2>Elige la clínica que más te acomode</h2>
-                <p>Consulta ubicación, horario y agenda directamente en Medilink.</p>
+                <p>Selecciona tu sucursal al reservar en Medilink.</p>
               </div>
               <div class="clinic-grid">
                 <article class="clinic-card">
-                  <div class="clinic-media">FOTO SANTIAGO CENTRO</div>
-                  <div class="clinic-body"><h3>Santiago Centro</h3><p>Nueva York 57, Of. 603 · Metro Universidad de Chile.</p><p><strong>Horario:</strong><br>Lunes a viernes: 8:30 a 19:30<br>Sábado: 9:00 a 13:00<br>Domingo: cerrado</p><div class="clinic-actions"><a class="btn btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Nueva+York+57+Oficina+603+Santiago+Centro+Chile" target="_blank" rel="noopener noreferrer">Ver en Maps</a><a class="btn btn-primary" href="${this.specialtyUrl('santiago')}">Agendar aquí</a></div></div>
+                  <img class="clinic-media" loading="lazy" alt="Clínica Raquis Santiago Centro" src="https://raquischile.cl/assets/uploads/2024/03/clinica-raquis-santiago.jpg">
+                  <div class="clinic-body"><h3>Santiago Centro</h3><p>Nueva York 57, Of. 603 · Metro Universidad de Chile.</p><div class="clinic-actions"><a class="btn btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Nueva+York+57+Oficina+603+Santiago+Centro+Chile" target="_blank" rel="noopener noreferrer">Ver en Maps</a><a class="btn btn-primary" href="${this.specialtyUrl('santiago')}">Elegir sucursal</a></div></div>
                 </article>
                 <article class="clinic-card">
-                  <div class="clinic-media">FOTO PROVIDENCIA</div>
-                  <div class="clinic-body"><h3>Providencia</h3><p>Dr. Manuel Barros Borgoño 71, Of. 806 · Metro Manuel Montt.</p><p><strong>Horario:</strong><br>Lunes a viernes: 8:30 a 19:30<br>Sábado: 9:00 a 16:00<br>Domingo: cerrado</p><div class="clinic-actions"><a class="btn btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Dr+Manuel+Barros+Borgono+71+Oficina+806+Providencia+Chile" target="_blank" rel="noopener noreferrer">Ver en Maps</a><a class="btn btn-primary" href="${this.specialtyUrl('providencia')}">Agendar aquí</a></div></div>
+                  <img class="clinic-media" loading="lazy" alt="Clínica Raquis Providencia" src="https://raquischile.cl/assets/uploads/2016/06/pr-1-370x290-c-default.jpg">
+                  <div class="clinic-body"><h3>Providencia</h3><p>Dr. Manuel Barros Borgoño 71, Of. 806 · Metro Manuel Montt.</p><div class="clinic-actions"><a class="btn btn-secondary" href="https://www.google.com/maps/search/?api=1&query=Dr+Manuel+Barros+Borgono+71+Oficina+806+Providencia+Chile" target="_blank" rel="noopener noreferrer">Ver en Maps</a><a class="btn btn-primary" href="${this.specialtyUrl('providencia')}">Elegir sucursal</a></div></div>
                 </article>
               </div>
             </div>
@@ -337,29 +340,29 @@
             <div class="wrap">
               <div class="section-head center">
                 <p class="kicker">Preguntas frecuentes</p>
-                <h2>Resuelve tus dudas antes de agendar</h2>
+                <h2>Preguntas sobre tu primera consulta en Raquis</h2>
               </div>
               <div class="faq-list">
-                <details><summary>¿Cómo sé qué especialidad elegir?</summary><p>Si tienes dudas, puedes escribirnos por WhatsApp para orientarte antes de reservar.</p></details>
-                <details><summary>¿Qué incluye la primera evaluación?</summary><p>Revisión de antecedentes, síntomas, movilidad y las pruebas clínicas necesarias según tu motivo de consulta.</p></details>
-                <details><summary>¿Qué debo llevar?</summary><p>Información por confirmar con el equipo de Raquis.</p></details>
-                <details><summary>¿Cuánto dura aproximadamente la atención?</summary><p>Información por confirmar con el equipo de Raquis.</p></details>
-                <details><summary>¿Tienen convenios, reembolsos o distintos medios de pago?</summary><p>Información por confirmar con el equipo de Raquis.</p></details>
-                <details><summary>¿Cuál es la política de cambio o cancelación de horas?</summary><p>Información por confirmar con el equipo de Raquis.</p></details>
+                <details><summary>¿Cuánto cuesta la primera sesión de quiropráctica en Raquis?</summary><p>La primera sesión cuesta $35.000 particular o $28.000 para afiliados a Fonasa. Dura aproximadamente 30 minutos.</p></details>
+              <details><summary>¿Necesito comprar un plan para acceder a la tarifa Fonasa?</summary><p>Para tu primera sesión puedes acceder a los $28.000 sin comprar un plan. Para mantener esa tarifa en sesiones posteriores, Raquis solicita el pago anticipado de cuatro o más sesiones.</p></details>
+              <details><summary>¿Cuántas sesiones voy a necesitar?</summary><p>Depende de la evaluación. Si te recomiendan continuar, conversa con tu profesional sobre los objetivos, la frecuencia y cómo revisarán tus avances.</p></details>
+              <details><summary>¿Dónde puedo atenderme en Santiago?</summary><p>Raquis tiene dos clínicas, una junto al Metro Manuel Montt en Providencia y otra cerca del Metro Universidad de Chile en Santiago Centro.</p></details>
+              <details><summary>¿Cómo reservo mi primera hora?</summary><p>Selecciona «Agendar mi primera sesión», elige sucursal, profesional y horario en Medilink y completa la reserva. Si tienes dudas, <a href="${this.whatsappUrl()}">escríbenos por WhatsApp</a>.</p></details>
               </div>
             </div>
           </section>
 
           <section class="final-cta" id="agenda">
             <div class="wrap">
-              <h2>Agenda tu hora en Raquis</h2>
+              <h2>Agenda tu primera sesión de quiropráctica</h2>
               <p>La reserva se realiza directamente en Medilink. Si tienes dudas antes de reservar, puedes escribirnos por WhatsApp.</p>
               <div class="final-actions">
-                <a class="btn btn-primary" href="${this.bookingUrl()}">Agendar hora en Medilink</a>
+                <a class="btn btn-primary" href="${this.bookingUrl()}">Agendar mi primera sesión</a>
                 <a class="btn btn-secondary" href="${this.whatsappUrl()}">Hablar por WhatsApp</a>
               </div>
             </div>
           </section>
+          <div class="sticky"><a class="btn btn-primary" href="${this.bookingUrl()}">Agendar mi primera sesión</a></div>
         </main>
       `;
     }
@@ -382,6 +385,7 @@
       const frame = this.querySelector('.reviews-frame');
       if (!frame) return;
       frame.innerHTML = '';
+      const fallback = () => { frame.innerHTML = '<a href="https://raquischile.cl/conoce-clinica-raquis/">Ver reseñas en Raquis</a>'; };
 
       const host = document.createElement('div');
       host.setAttribute('data-raquis-google-reviews', '');
@@ -389,6 +393,7 @@
 
       const script = document.createElement('script');
       script.src = 'https://cdn.trustindex.io/loader.js?cc33fc47993d918046660850d56';
+      script.onerror = fallback;
       script.defer = true;
       script.async = true;
 
@@ -397,30 +402,35 @@
     }
 
     bind() {
-      const stepTabs = Array.from(this.querySelectorAll('[data-step-tab]'));
-      const stepPanels = Array.from(this.querySelectorAll('[data-step-panel]'));
-
-      stepTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          const index = tab.dataset.stepTab;
-          stepTabs.forEach(item => item.setAttribute('aria-selected', item === tab ? 'true' : 'false'));
-          stepPanels.forEach(panel => panel.classList.toggle('is-active', panel.dataset.stepPanel === index));
-        });
+      const hero = this.querySelector('.hero-actions');
+      const sticky = this.querySelector('.sticky');
+      const footer = this.querySelector('.final-cta');
+      if (!hero || !sticky || !footer) return;
+      this.addEventListener('click', this.track);
+      if (!window.IntersectionObserver) return;
+      this.observer = new IntersectionObserver(() => {
+        sticky.classList.toggle('visible', hero.getBoundingClientRect().bottom < 0 &&
+          footer.getBoundingClientRect().top >= window.innerHeight);
       });
+      this.observer.observe(hero);
+      this.observer.observe(footer);
+    }
 
-      this.querySelectorAll('.js-scroll').forEach(link => {
-        link.addEventListener('click', event => {
-          const targetId = link.dataset.target;
-          const target = targetId ? this.querySelector('#' + CSS.escape(targetId)) : null;
-          if (!target) return;
-          event.preventDefault();
-          target.scrollIntoView({ behavior:'smooth', block:'start' });
-        });
-      });
+    track(event) {
+      const link = event.target.closest('a');
+      if (!link) return;
+      const action = link.hostname.endsWith('.agenda.softwaredentalink.com') ? 'booking_click'
+        : link.hostname === 'wa.me' ? 'whatsapp_click' : null;
+      if (action) window.dataLayer?.push({ event: action,
+        placement: link.closest('section')?.querySelector('.kicker')?.textContent ||
+          link.closest('section')?.className || 'sticky',
+        specialty: new URL(link.href).searchParams.get('id_especialidad') || 'general' });
     }
   }
 
-  if (!customElements.get('raquis-clinica')) {
-    customElements.define('raquis-clinica', RaquisClinica);
+  if (typeof window === 'undefined') {
+    module.exports = RaquisClinica;
+    return;
   }
+  if (!customElements.get('raquis-clinica')) customElements.define('raquis-clinica', RaquisClinica);
 })();
