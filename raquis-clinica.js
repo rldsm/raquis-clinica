@@ -188,13 +188,31 @@
           .options{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
           .clinic-media{width:100%;height:250px;object-fit:cover}
           .testimonios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1120px;margin:auto}
-          .testimonios figure{margin:0;min-width:0;container-type:inline-size}
-          .testimonios iframe{display:block;width:100%;height:685px;height:calc(177.78cqw + 112px);border:1px solid var(--line);border-radius:16px;background:white}
-          .testimonios figcaption{display:grid;gap:6px;padding:12px 4px;font-size:1rem}
-          .testimonios a{color:var(--muted);font-size:.875rem;text-underline-offset:3px}
-          @media(max-width:1019px){
-            .testimonios{grid-template-columns:100%;max-width:390px;gap:24px}
+          .story{display:flex;position:relative;isolation:isolate;align-items:flex-end;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#47372e;color:white;text-decoration:none;padding:clamp(18px,2vw,28px)}
+          .story img,.story:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+          .story:before{content:"";z-index:-1;background:linear-gradient(transparent 22%,#1f151000 30%,#1f1510e8 100%)}
+          .story:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+          .story-copy{color:#fff;display:grid;gap:6px}
+          .story-copy strong{font-size:1.8rem;letter-spacing:-.035em;line-height:1.1}
+          .story-copy span{font-size:1rem;line-height:1.35}
+          .story-play{display:grid;place-items:center;background:var(--orange);border-radius:50%;width:54px;height:54px;margin-bottom:10px}
+          .story-play:before{content:"";border:solid transparent;border-width:10px 0 10px 16px;border-left-color:white;margin-left:4px}
+          .story:hover .story-play{background:var(--orange-dark)}
+          @media(prefers-reduced-motion:no-preference){
+            .story img{transition:transform .3s}
+            .story:hover img{transform:scale(1.035)}
           }
+          @media(max-width:760px){
+            .testimonios{grid-template-columns:100%;max-width:420px;gap:18px}
+            .story{aspect-ratio:5/4}
+          }
+          .reel{padding:0;border:0;background:white;color:var(--ink);width:min(390px,96vw);max-width:96vw;max-height:96dvh;border-radius:16px;margin:auto}
+          .reel::backdrop{background:rgba(20,14,10,.74)}
+          .reel header{display:flex;align-items:center;justify-content:space-between;padding:4px 14px;font-weight:700}
+          .reel button{font:inherit;border:0;background:white;color:var(--ink);cursor:pointer;min-height:44px;padding:0 8px}
+          .reel iframe{display:block;width:100%;border:0;height:min(675px,calc(96vh - 104px));height:min(675px,calc(96dvh - 104px))}
+          .reel a{display:block;padding:12px;text-align:center;color:var(--orange-dark)}
+          body:has(dialog.reel[open]){overflow:hidden}
           .sticky{display:none}
           @media(max-width:680px){
             .quick-panel{margin-inline:6px}
@@ -299,22 +317,23 @@
               </div>
               <div class="testimonios">
                 ${[
-                  ['CvqbrV2Jupe', 'María José', 'Dolor muscular'],
-                  ['Cq3OM46M58M', 'Tamara', 'Hombro'],
-                  ['CqbEQmxAs42', 'Carla', 'Mandíbula y cuello']
-                ].map(([id, nombre, tema]) => `
-                  <figure>
-                    <iframe title="Testimonio de ${nombre} · ${tema}"
-                      src="https://www.instagram.com/reel/${id}/embed/"
-                      loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture"
-                      allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                    <figcaption>
-                      <strong>${nombre} · ${tema}</strong>
-                      <a href="https://www.instagram.com/reel/${id}/" target="_blank"
-                         rel="noopener noreferrer" aria-label="Ver testimonio de ${nombre} en Instagram">Ver en Instagram ↗</a>
-                    </figcaption>
-                  </figure>`).join('')}
+                  ['CvqbrV2Jupe', 'María José', 'Dolor muscular', 'maso-8'],
+                  ['Cq3OM46M58M', 'Tamara', 'Dolor de hombro', 'maso-4'],
+                  ['CqbEQmxAs42', 'Carla', 'Dolor de mandíbula y cuello', 'quiro-10']
+                ].map(([id, nombre, tema, foto]) => `
+                  <a class="story" href="https://www.instagram.com/reel/${id}/"
+                     aria-haspopup="dialog" aria-label="Ver testimonio de ${nombre} · ${tema}">
+                    <img loading="lazy" decoding="async" src="https://raquis-cyber.vercel.app/assets/${foto}.webp" alt="">
+                    <span class="story-copy"><span class="story-play" aria-hidden="true"></span>
+                      <strong>${nombre}</strong><span>${tema}</span>
+                    </span>
+                  </a>`).join('')}
               </div>
+              <dialog class="reel" aria-label="Testimonio en video">
+                <header><span></span><form method="dialog"><button autofocus>Cerrar ×</button></form></header>
+                <div class="reel-body"></div>
+                <a target="_blank" rel="noopener noreferrer">Ver en Instagram ↗</a>
+              </dialog>
             </div>
           </section>
           <section class="section">
@@ -410,7 +429,34 @@
       frame.appendChild(host);
     }
 
+    bindTestimonials() {
+      const dialog = this.querySelector('dialog.reel');
+      if (!dialog?.showModal) return;
+      const body = dialog.querySelector('.reel-body');
+      dialog.onclose = () => body.replaceChildren();
+      dialog.onclick = event => {
+        if (event.target === dialog) dialog.close();
+      };
+      this.querySelectorAll('.story').forEach(story => {
+        story.onclick = event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          const name = story.querySelector('strong').textContent;
+          const player = document.createElement('iframe');
+          player.title = 'Testimonio de ' + name;
+          player.allow = 'fullscreen; encrypted-media; picture-in-picture';
+          player.referrerPolicy = 'strict-origin-when-cross-origin';
+          player.src = story.href + 'embed/';
+          dialog.querySelector('header span').textContent = player.title;
+          dialog.querySelector('a').href = story.href;
+          body.replaceChildren(player);
+          dialog.showModal();
+        };
+      });
+    }
+
     bind() {
+      this.bindTestimonials();
       const hero = this.querySelector('.hero-actions');
       const sticky = this.querySelector('.sticky');
       const footer = this.querySelector('.final-cta');
