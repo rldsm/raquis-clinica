@@ -14,7 +14,7 @@
           @scope (raquis-clinica) {
           :scope{
             --orange:#E84A05;--orange-dark:#C83D00;--ink:#241F1D;--muted:#6D655F;--line:#E9DED7;
-            --soft:#FBF7F4;--cream:#FFF9F5;
+            --soft:#fff;
             display:block;background:#fff;color:var(--ink);text-align:left;
             font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
             -webkit-font-smoothing:antialiased
@@ -33,18 +33,25 @@
           .btn-primary{background:var(--orange);color:#fff;border:1px solid var(--orange)}.btn-primary:hover{background:var(--orange-dark);border-color:var(--orange-dark)}
           .btn-secondary{background:transparent;border:1px solid #ddcfc6;color:var(--ink)}.btn-secondary:hover{border-color:#cdb8ab;color:var(--orange)}
 
-          .hero{padding:28px 0 0;background:linear-gradient(180deg,#fff 0%,var(--cream) 100%)}
-          .hero-card{min-height:520px;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(135deg,#f2e7e0,#fff);border:1px solid var(--line)}
-          .hero-media{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8f7b70;font-size:.82rem}
-          .hero-media:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(27,22,20,.76) 0%,rgba(27,22,20,.54) 48%,rgba(27,22,20,.08) 100%)}
-          .hero-content{position:relative;z-index:2;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 22px 118px;color:#fff}
-          .eyebrow{display:inline-flex;align-self:flex-start;padding:7px 11px;border:1px solid rgba(255,255,255,.45);border-radius:999px;font-size:.75rem;font-weight:800;letter-spacing:.05em}
-          .hero h1{margin:14px 0 12px;font-size:clamp(2.65rem,13vw,4.9rem);line-height:.96;letter-spacing:-.052em;max-width:720px}
-          .hero-lead{margin:0;max-width:650px;color:#f1eae6;font-size:1rem;line-height:1.58}
-          .hero-actions{display:grid;gap:10px;margin-top:22px}
-          .hero-note{margin:12px 0 0;color:#f0e8e4;font-size:.84rem;line-height:1.45}
 
-          .quick-panel{position:relative;z-index:3;margin:-82px 14px 0;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(46,35,29,.12);display:grid;grid-template-columns:1fr 1fr}
+          .hero{background:#fff;padding-top:clamp(18px,4vw,60px)}
+          .hero-card{display:grid;gap:24px;align-items:center}
+          .hero-content{grid-area:1/1;padding:8px}
+          .eyebrow{font-size:.8rem;font-weight:800;letter-spacing:.1em;color:var(--orange-dark)}
+          .hero h1{margin:14px 0 16px;line-height:1.05;font-size:clamp(2rem,8.4vw,3.4rem);letter-spacing:-.045em;color:var(--ink)}
+          .hero-lead{margin:0;line-height:1.55;color:var(--muted);font-size:1.05rem;max-width:49ch}
+          .hero-note{margin:20px 0 0;font-weight:650;line-height:1.55;color:var(--ink)}
+          .hero-actions{display:flex;margin-top:18px}
+          .hero-actions .btn,.sticky .btn{min-height:50px;font-size:1rem;padding-inline:22px}
+          .hero-media{background:url('https://raquischile.cl/assets/uploads/2024/03/clinica-raquis-santiago.jpg') center/cover;border-radius:20px;aspect-ratio:2/1}
+          @media(max-width:719px){.hero-actions .btn{width:100%}}
+          @media(min-width:720px){
+            .hero-card{grid-template-columns:1.15fr 1fr;gap:clamp(20px,4vw,60px)}
+            .hero-media{grid-area:1/2;aspect-ratio:auto;align-self:stretch;min-height:360px}
+            .hero-content{padding:26px 0}
+            .hero h1{font-size:clamp(2.15rem,4.55vw,3.9rem)}
+          }
+          .quick-panel{position:relative;z-index:3;margin:28px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 20px rgba(46,35,29,.04);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
           .quick-item{padding:17px 12px;text-align:center;min-height:88px;display:flex;flex-direction:column;justify-content:center}
           .quick-item:nth-child(odd){border-right:1px solid var(--line)}.quick-item:nth-child(-n+2){border-bottom:1px solid var(--line)}
           .quick-item strong{display:block;color:var(--orange);font-size:1.2rem;line-height:1}.quick-item span{display:block;margin-top:6px;color:var(--muted);font-size:.76rem;line-height:1.25}
@@ -62,7 +69,7 @@
           .team-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(68%,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;overscroll-behavior-inline:contain}
           .team-grid::-webkit-scrollbar{height:6px}.team-grid::-webkit-scrollbar-thumb{background:#dccbc1;border-radius:999px}
           .person-card{border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;scroll-snap-align:start}
-          .person-media{aspect-ratio:1/1;background:#f5ebe5;display:grid;place-items:center;text-align:center;color:#917c71;font-size:.8rem;overflow:hidden}.person-media img{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;object-position:center top}
+          .person-media{aspect-ratio:1/1;background:#fff;display:grid;place-items:center;text-align:center;color:#917c71;font-size:.8rem;overflow:hidden}.person-media img{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;object-position:center top}
           .person-body{padding:14px}.person-body h3{margin:0 0 4px;font-size:1rem}.person-body p{margin:0;color:var(--muted);line-height:1.42;font-size:.84rem}.profile-link{display:inline-flex;margin-top:6px;color:var(--orange);font-size:.8rem;font-weight:700;text-decoration:none}.profile-link:hover{text-decoration:underline}
           .person-body .btn{margin-top:12px;width:100%;min-height:40px;font-size:.76rem}
 
@@ -72,7 +79,7 @@
 
           .clinic-grid{display:grid;gap:14px}
           .clinic-card{border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden}
-          .clinic-media{min-height:250px;background:#f5ebe5;display:grid;place-items:center;text-align:center;color:#917c71;font-size:.8rem}
+          .clinic-media{min-height:250px;background:#fff;display:grid;place-items:center;text-align:center;color:#917c71;font-size:.8rem}
           .clinic-body{padding:18px}.clinic-body h3{margin:0 0 6px;font-size:1.1rem}.clinic-body p{margin:0 0 8px;color:var(--muted);line-height:1.48;font-size:.9rem}
           .clinic-actions{display:grid;gap:9px;margin-top:14px}
 
@@ -80,18 +87,14 @@
           .faq-list details{border:1px solid var(--line);border-radius:13px;background:#fff;padding:15px 16px}
           .faq-list summary{cursor:pointer;font-weight:750}.faq-list p{margin:10px 0 0;color:var(--muted);line-height:1.5;font-size:.92rem}
 
-          .final-cta{padding:48px 0;background:var(--orange);color:#fff}
+          .final-cta{padding:48px 0;background:#fff;color:var(--ink);border-top:1px solid var(--line)}
           .final-cta h2{margin:0 0 10px;font-size:clamp(2rem,9vw,3.1rem);line-height:1.04;letter-spacing:-.04em}
-          .final-cta p{margin:0;max-width:720px;color:#fff2eb;line-height:1.55}
+          .final-cta p{margin:0;max-width:720px;color:var(--muted);line-height:1.55}
           .final-actions{display:grid;gap:10px;margin-top:20px}
-          .final-cta .btn-primary{background:#fff;color:var(--orange)}
-          .final-cta .btn-secondary{border-color:rgba(255,255,255,.5);background:transparent;color:#fff}
 
           @media(min-width:720px){
             .wrap{width:min(100% - 48px,1180px)}
-            .hero-content{padding:44px 44px 126px}
-            .hero-actions,.final-actions{display:flex}.btn{width:auto;min-width:168px}
-            .quick-panel{grid-template-columns:repeat(4,1fr);margin:-72px 28px 0}
+            .final-actions{display:flex}.btn{width:auto;min-width:168px}
             .quick-item{border-bottom:0!important;border-right:1px solid var(--line)!important}.quick-item:last-child{border-right:0!important}
             .specialty-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
             .specialty-card{display:block}
@@ -100,19 +103,9 @@
             .clinic-actions{grid-template-columns:1fr 1fr}
           }
           @media(min-width:980px){
-            .hero{padding-top:38px}.hero-card{min-height:580px}.hero-content{min-height:580px;padding:64px 64px 138px}.hero h1{font-size:4.8rem}
             .section{padding:72px 0}
             .team-grid{grid-template-columns:repeat(4,1fr)}
           }
-          .hero-media{background:#412e25 url('https://raquischile.cl/assets/uploads/2024/03/clinica-raquis-santiago.jpg') center/cover}
-          .hero-media:after{background:linear-gradient(95deg,#21140ff5,#241610ce 52%,#24161055)}
-          .hero h1{font-size:clamp(2rem,8vw,4rem);line-height:1.05;max-width:19ch;color:white}
-          .hero-content{justify-content:center}
-          .hero-note{font-size:1rem;color:white;font-weight:650}
-          .hero-actions .btn,.sticky .btn{min-height:50px;font-size:1rem}
-          .btn-primary,.final-cta{background:#b93800}
-          .final-cta .btn-primary,.quick-item strong{color:#ad3500}
-          .quick-panel{grid-template-columns:repeat(3,minmax(0,1fr))}
           .quick-item{border-bottom:0!important;padding-inline:3px}
           .quick-item:not(:last-child){border-right:1px solid var(--line)}
           .quick-item:last-child{border-right:0}
@@ -122,10 +115,6 @@
           .clinic-media{width:100%;height:250px;object-fit:cover}
           .sticky{display:none}
           @media(max-width:680px){
-            .hero{padding-top:12px}
-            .hero-media:after{background:linear-gradient(#21140f99,#21140fee 60%)}
-            .hero-content{padding:32px 18px 106px}
-            .hero-actions{margin-top:14px}
             .quick-panel{margin-inline:6px}
             .sticky.visible{display:block;position:fixed;bottom:0;left:0;right:0;z-index:100;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:white;box-shadow:0 -5px 24px #24161018}
             .page :is(a,summary){scroll-margin-bottom:90px}
